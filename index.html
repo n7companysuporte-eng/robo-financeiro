@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Finance</title>
+
+<style>
+:root{
+  --green:#00e676;
+  --yellow:#ffd600;
+  --blue:#00b0ff;
+  --bg:#0f172a;
+  --card:#111827;
+  --text:#f9fafb;
+  --muted:#9ca3af;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;
+  background:linear-gradient(180deg,#020617,#0f172a);
+  color:var(--text);
+}
+
+.app{
+  max-width:430px;
+  margin:auto;
+  min-height:100vh;
+  padding:20px 16px 120px;
+}
+
+header{
+  font-size:22px;
+  font-weight:700;
+  margin-bottom:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.card{
+  background:linear-gradient(135deg,#111827,#020617);
+  border-radius:26px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 20px 40px rgba(0,0,0,.4);
+  animation:slide .4s ease;
+}
+
+@keyframes slide{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:none;}
+}
+
+.saldo{
+  font-size:32px;
+  font-weight:800;
+  background:linear-gradient(90deg,var(--green),var(--yellow));
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.semaforo{
+  margin-top:6px;
+  font-weight:600;
+}
+
+.progress{
+  height:10px;
+  background:#020617;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.progress div{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--yellow),#ff9100);
+  transition:.4s;
+}
+
+.nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(2,6,23,.95);
+  display:flex;
+  justify-content:space-around;
+  padding:12px 0 30px;
+  backdrop-filter:blur(10px);
+}
+
+.nav button{
+  background:none;
+  border:none;
+  color:var(--muted);
+  font-size:14px;
+  font-weight:600;
+}
+
+.nav button.active{
+  color:var(--green);
+}
+
+.list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.item{
+  background:#020617;
+  border-radius:20px;
+  padding:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  animation:slide .3s;
+}
+
+.item small{color:var(--muted);}
+
+.remove{
+  color:#ff5252;
+  font-size:20px;
+}
+
+.fab{
+  position:fixed;
+  bottom:80px;
+  right:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.fab button{
+  border:none;
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  font-size:28px;
+  font-weight:bold;
+  color:#020617;
+  cursor:pointer;
+  box-shadow:0 15px 30px rgba(0,0,0,.4);
+  transition:.3s;
+}
+
+.fab button:active{
+  transform:scale(.9);
+}
+
+.fab .renda{background:var(--green);}
+.fab .gasto{background:var(--yellow);}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+
+.modal .box{
+  background:#020617;
+  padding:20px;
+  border-radius:24px;
+  width:90%;
+  animation:slide .3s;
+}
+
+input,select{
+  width:100%;
+  padding:14px;
+  border-radius:16px;
+  border:none;
+  margin-bottom:10px;
+  font-size:15px;
+}
+
+button.save{
+  width:100%;
+  padding:16px;
+  border-radius:18px;
+  border:none;
+  font-size:16px;
+  font-weight:700;
+  background:linear-gradient(90deg,var(--green),var(--yellow));
+}
+
+.toast{
+  position:fixed;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#020617;
+  padding:14px 18px;
+  border-radius:18px;
+  animation:slide .3s;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <span>💳 Smart Finance</span>
+</header>
+
+<section id="home">
+  <div class="card">
+    <div class="saldo" id="saldo">R$ 0</div>
+    <div class="semaforo" id="semaforo">🟢 Financeiro saudável</div>
+  </div>
+
+  <div class="card">
+    <strong>Lazer do mês</strong>
+    <div class="progress"><div id="lazerBar"></div></div>
+    <small id="lazerInfo">R$ 0 / R$ 0</small>
+  </div>
+</section>
+
+<section id="extrato" style="display:none">
+  <div class="list" id="lista"></div>
+</section>
+
+<section id="relatorio" style="display:none">
+  <div class="card" id="rel"></div>
+</section>
+
+</div>
+
+<div class="fab">
+  <button class="renda" onclick="openModal('renda')">+</button>
+  <button class="gasto" onclick="openModal('gasto')">−</button>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="tab('home',this)">Home</button>
+  <button onclick="tab('extrato',this)">Extrato</button>
+  <button onclick="tab('relatorio',this)">Relatórios</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <input id="desc" placeholder="Descrição">
+    <input id="valor" type="number" placeholder="Valor">
+    <input id="data" type="date">
+
+    <select id="categoria">
+      <option>Salário</option>
+      <option>Freelancer</option>
+      <option>Alimentação</option>
+      <option>Transporte</option>
+      <option>Lazer</option>
+      <option>Streaming</option>
+      <option>Viagem</option>
+    </select>
+
+    <input id="limite" type="number" placeholder="Limite de lazer">
+    <button class="save" onclick="save()">Salvar</button>
+  </div>
+</div>
+
+<script>
+let dados=JSON.parse(localStorage.getItem("smart"))||[]
+let limite=localStorage.getItem("limite")||0
+let tipoAtual="renda"
+
+const rendaMsgs=["Dinheiro entrou bonito 💚","Saldo subiu 🚀","Boa demais 💸","Gestão top 😎","Verde ativado"]
+const gastoMsgs=["Eita 😅","Foi necessário? 👀","Saldo sentiu","Controle é tudo","Respira 😂"]
+
+function openModal(t){
+  tipoAtual=t
+  modal.style.display="flex"
+}
+
+modal.onclick=e=>{ if(e.target.id=="modal") modal.style.display="none" }
+
+function toast(msg){
+  const t=document.createElement("div")
+  t.className="toast"
+  t.innerText=msg
+  document.body.appendChild(t)
+  setTimeout(()=>t.remove(),2500)
+}
+
+function save(){
+  dados.push({
+    desc:desc.value,
+    valor:+valor.value,
+    tipo:tipoAtual,
+    categoria:categoria.value,
+    data:data.value
+  })
+  localStorage.setItem("smart",JSON.stringify(dados))
+  localStorage.setItem("limite",limite.value)
+  toast(tipoAtual=="renda"?rendaMsgs[Math.random()*5|0]:gastoMsgs[Math.random()*5|0])
+  modal.style.display="none"
+  render()
+}
+
+function tab(id,el){
+  document.querySelectorAll("section").forEach(s=>s.style.display="none")
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"))
+  document.getElementById(id).style.display="block"
+  el.classList.add("active")
+}
+
+function render(){
+  let saldo=0,lazer=0
+  lista.innerHTML=""
+  dados.forEach((d,i)=>{
+    saldo+=d.tipo=="renda"?d.valor:-d.valor
+    if(d.categoria=="Lazer") lazer+=d.valor
+    lista.innerHTML+=`
+    <div class="item">
+      <div>
+        <strong>${d.desc}</strong><br>
+        <small>${d.categoria} • R$ ${d.valor}</small>
+      </div>
+      <span class="remove" onclick="del(${i})">✖</span>
+    </div>`
+  })
+  saldoEl.innerText=`R$ ${saldo}`
+  semaforo.innerText=saldo>0?"🟢 Saudável":saldo==0?"🟡 Atenção":"🔴 Alerta"
+  lazerInfo.innerText=`R$ ${lazer} / R$ ${limite}`
+  lazerBar.style.width=limite?Math.min(lazer/limite*100,100)+"%":"0%"
+  rel.innerHTML=`Registros: ${dados.length}<br>Lazer: R$ ${lazer}`
+}
+
+function del(i){
+  dados.splice(i,1)
+  localStorage.setItem("smart",JSON.stringify(dados))
+  render()
+}
+
+render()
+</script>
+</body>
+</html>
